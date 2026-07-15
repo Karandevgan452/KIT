@@ -1,0 +1,60 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider             = "prisma-client-py"
+  recursive_type_depth = 5
+}
+
+model User {
+  id            String               @id @default(uuid())
+  email         String               @unique
+  password_hash String
+  created_at    DateTime             @default(now())
+  sessions      Session[]
+  memberships   OrganizationMember[]
+}
+
+model Session {
+  id                 String    @id @default(uuid())
+  user_id            String
+  refresh_token_hash String    @unique
+  created_at         DateTime  @default(now())
+  expires_at         DateTime
+  revoked_at         DateTime?
+
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+}
+
+model Organization {
+  id         String               @id @default(uuid())
+  name       String               @unique
+  created_at DateTime             @default(now())
+  members    OrganizationMember[]
+}
+
+model OrganizationMember {
+  id              String   @id @default(uuid())
+  organization_id String
+  user_id         String
+  role            String   // "owner" | "admin" | "member"
+
+  organization Organization @relation(fields: [organization_id], references: [id], onDelete: Cascade)
+  user         User         @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@unique([organization_id, user_id])
+}
+
+model Repository {
+  id             String   @id @default(uuid())
+  owner_id       String
+  owner_type     String   // "user" | "organization"
+  name           String
+  visibility     String   // "public" | "private"
+  default_branch String   @default("main")
+  created_at     DateTime @default(now())
+
+  @@unique([owner_id, name])
+}

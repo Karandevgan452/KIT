@@ -1,0 +1,19 @@
+{
+  "name": "kit-server",
+  "version": "1.0.0",
+  "description": "Backend services for Kit, a Git-inspired source control platform",
+  "scripts": {
+    "db:migrate": "npx prisma migrate dev",
+    "db:deploy": "npx prisma migrate deploy",
+    "db:push": "npx prisma db push",
+    "db:studio": "npx prisma studio",
+    "generate:auth": "cd auth-service && prisma generate --schema=../schema.prisma",
+    "generate:app": "cd app && prisma generate --schema=../schema.prisma",
+    "generate:all": "npm run generate:auth && npm run generate:app",
+    "start:auth": "cd auth-service && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload",
+    "start:app": "cd app && uvicorn app.main:app --host 0.0.0.0 --port 8001 --reload"
+  },
+  "devDependencies": {
+    "prisma": "^5.10.2"
+  }
+}
